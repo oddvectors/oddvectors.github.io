@@ -13,7 +13,7 @@ export const apps: App[] = [
   {
     slug: 'openmic',
     name: 'OpenMic',
-    tagline: 'Push-to-talk dictation for macOS, powered by the ChatGPT account you already have.',
+    tagline: 'Push-to-talk dictation for macOS, using the ChatGPT account you already have.',
     platform: 'macOS 14+',
     status: 'pre-release',
     repo: 'https://github.com/oddvectors/openmic',
