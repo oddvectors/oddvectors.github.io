@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import ArrowField from '../components/ArrowField.astro';
+import { apps } from '../data/apps';
+---
+<Base>
+  <section class="hero">
+    <ArrowField />
+    <div class="wrap inner">
+      <p class="eyebrow">open source / built after hours</p>
+      <h1>Small tools that point<br /><span>a different way.</span></h1>
+      <p class="lede">OddVectors builds free, open-source apps for the little annoyances in a builder's day. Every line of code is public, so you can read it before you run it.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#tools">See the tools</a>
+        <a class="btn" href="https://github.com/oddvectors">GitHub ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools" class="wrap tools">
+    <div class="head"><h2>Tools</h2><span class="mono count">{String(apps.length).padStart(2, '0')} shipped</span></div>
+    <div class="grid">
+      {apps.map((a) => (
+        <a class="card" href={`/${a.slug}`}>
+          <img src={a.icon} alt="" width="56" height="56" />
+          <div>
+            <h3>{a.name}</h3>
+            <p>{a.tagline}</p>
+            <div class="meta"><span class="tag">{a.platform}</span><span class="tag">{a.status}</span></div>
+          </div>
+          <span class="go">→</span>
+        </a>
+      ))}
+      <div class="card soon"><span class="mono">next vector loading…</span></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .hero { position: relative; min-height: 78vh; display: grid; align-items: center; margin-top: -76px; padding-top: 76px; overflow: hidden; }
+  .inner { position: relative; z-index: 1; pointer-events: none; }
+  .inner a { pointer-events: auto; }
+  h1 { font-size: clamp(44px, 7.5vw, 92px); line-height: 0.98; font-weight: 600; margin: 18px 0 24px; }
+  h1 span { color: var(--violet-2); }
+  .lede { max-width: 560px; color: var(--dim); font-size: 18px; line-height: 1.55; margin: 0 0 32px; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .tools { padding-top: 40px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 24px; }
+  .head h2 { font-size: 28px; } .count { color: var(--dim); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .card { position: relative; display: flex; gap: 18px; padding: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; transition: border-color .2s, transform .2s; }
+  .card:not(.soon):hover { border-color: var(--violet); transform: translateY(-2px); }
+  .card img { border-radius: 12px; flex: none; }
+  .card h3 { font-size: 20px; margin-bottom: 6px; }
+  .card p { color: var(--dim); margin: 0 0 14px; line-height: 1.5; font-size: 15px; }
+  .meta { display: flex; gap: 6px; }
+  .go { position: absolute; top: 20px; right: 22px; color: var(--dim); transition: transform .2s, color .2s; }
+  .card:hover .go { color: var(--violet-2); transform: rotate(-45deg); }
+  .soon { align-items: center; justify-content: center; border-style: dashed; background: transparent; color: var(--dim); font-size: 13px; min-height: 140px; }
+</style>

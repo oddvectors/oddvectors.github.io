@@ -1,0 +1,56 @@
+---
+// Full-bleed grid of arrows. Arrows near the cursor turn toward it and go purple.
+---
+<canvas id="field" aria-hidden="true"></canvas>
+<script>
+  const c = document.getElementById('field') as HTMLCanvasElement;
+  const ctx = c.getContext('2d')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const GAP = 36, R = 190;
+  let w = 0, h = 0, dpr = 1, mx = -1e4, my = -1e4;
+  let angles: number[] = [], heat: number[] = [], cols = 0, rows = 0;
+
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    w = c.clientWidth; h = c.clientHeight;
+    c.width = w * dpr; c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.ceil(w / GAP) + 1; rows = Math.ceil(h / GAP) + 1;
+    angles = new Array(cols * rows).fill(0); heat = new Array(cols * rows).fill(0);
+    // a few permanent odd ones
+    for (let i = 0; i < angles.length; i += 37) angles[i] = -Math.PI / 4;
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+      const i = r * cols + q, x = q * GAP + GAP / 2, y = r * GAP + GAP / 2;
+      const d = Math.hypot(mx - x, my - y);
+      const base = i % 37 === 0 ? -Math.PI / 4 : 0;
+      const t = d < R ? 1 - d / R : 0;
+      const target = t > 0 ? Math.atan2(my - y, mx - x) : base;
+      let diff = target - angles[i];
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      angles[i] += diff * (still ? 1 : 0.12);
+      heat[i] += (Math.max(t, base ? 0.55 : 0) - heat[i]) * 0.1;
+      const k = heat[i];
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angles[i]);
+      ctx.strokeStyle = `rgba(${Math.round(139 * k + 120 * (1 - k))},${Math.round(92 * k + 126 * (1 - k))},${Math.round(246 * k + 140 * (1 - k))},${0.14 + 0.75 * k})`;
+      ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.moveTo(2, -4); ctx.lineTo(6, 0); ctx.lineTo(2, 4); ctx.stroke();
+      ctx.restore();
+    }
+    if (!still) requestAnimationFrame(frame);
+  }
+  addEventListener('resize', () => { resize(); if (still) frame(); });
+  addEventListener('pointermove', (e) => {
+    const b = c.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top;
+    if (still) frame();
+  });
+  addEventListener('pointerleave', () => { mx = my = -1e4; });
+  resize(); frame();
+</script>
+<style>
+  #field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
+    mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 80%); }
+</style>

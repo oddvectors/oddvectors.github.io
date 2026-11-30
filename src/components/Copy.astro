@@ -1,0 +1,11 @@
+---
+const { cmd } = Astro.props;
+---
+<div class="cmd"><code><span class="p">$</span> {cmd}</code><button type="button" data-cmd={cmd}>Copy</button></div>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.cmd button').forEach((b) =>
+    b.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(b.dataset.cmd!);
+      b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1500);
+    }));
+</script>

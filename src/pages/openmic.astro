@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import Copy from '../components/Copy.astro';
+const repo = 'https://github.com/oddvectors/openmic';
+const latest = `${repo}/releases/latest`;
+const xattr = 'xattr -dr com.apple.quarantine /Applications/OpenMic.app';
+---
+<Base title="OpenMic: free push-to-talk dictation for macOS" description="Tap one key, speak, and the transcript is typed where your cursor is. Free and open source, using your own ChatGPT account.">
+  <section class="wrap hero">
+    <div>
+      <img class="icon" src="/openmic/icon.png" alt="OpenMic icon" width="88" height="88" />
+      <p class="eyebrow">macOS 14+ · free · MIT licensed</p>
+      <h1>Talk. It types.</h1>
+      <p class="lede">Tap Right Option in any app and speak. Tap again and the transcript lands where your cursor is. OpenMic uses the voice input in your own ChatGPT account, so there is no API key and no subscription.</p>
+      <div class="ctas">
+        <a class="btn primary" href={latest}>Download for macOS</a>
+        <a class="btn" href={repo}>View source ↗</a>
+      </div>
+      <p class="note mono">Pre-release · Apple Silicon · not notarized, <a href="#install">see install</a></p>
+    </div>
+    <img class="shot" src="/openmic/history.png" alt="OpenMic dashboard with dictation stats and history" />
+  </section>
+
+  <section class="wrap feats">
+    <div><span class="mono k">01</span><h3>One key</h3><p>Tap to start and stop, or hold to talk. Esc cancels. Right Command or Fn also work.</p></div>
+    <div><span class="mono k">02</span><h3>Pastes for you</h3><p>The transcript goes into the app you were in when you started.</p></div>
+    <div><span class="mono k">03</span><h3>History and stats</h3><p>Every transcript is saved on your Mac, with words per day, speaking pace and time saved.</p></div>
+    <div><span class="mono k">04</span><h3>Dictionary</h3><p>Fix names ChatGPT gets wrong, and add shortcuts. Say "my email" and your address is typed.</p></div>
+  </section>
+
+  <section class="wrap gallery">
+    <img src="/openmic/panel.png" alt="Menu bar panel" />
+    <img src="/openmic/settings-general.png" alt="Settings window" />
+  </section>
+
+  <section class="wrap split">
+    <div>
+      <p class="eyebrow">privacy</p>
+      <h2>Your audio goes to ChatGPT. Nothing else leaves your Mac.</h2>
+    </div>
+    <ul>
+      <li>Audio goes to ChatGPT in your own logged-in Chrome tab, exactly as when you click the mic yourself.</li>
+      <li>OpenMic makes no network calls. The app talks to its Chrome extension over a WebSocket bound to 127.0.0.1.</li>
+      <li>No analytics. Audio is never recorded or stored by the app.</li>
+      <li>Transcripts stay in <code>~/Library/Application Support/openmic</code> with owner-only permissions.</li>
+    </ul>
+  </section>
+
+  <section id="install" class="wrap install">
+    <p class="eyebrow">install</p>
+    <h2>Four steps, about two minutes.</h2>
+    <div class="why">
+      <strong>Why the extra command?</strong> OpenMic is not notarized by Apple, because that costs $99 a year. macOS blocks downloaded apps without it. The command below removes the download flag from OpenMic only, and Gatekeeper stays on for everything else. The code is public, so you can <a href={repo}>read it</a> or build it yourself first.
+    </div>
+    <ol class="steps">
+      <li><h3>Download</h3><p>Get <code>OpenMic-macOS.zip</code> and <code>openmic-extension.zip</code> from the <a href={latest}>latest release</a>. Unzip both and drag OpenMic.app into Applications.</p></li>
+      <li><h3>Allow it to open</h3><p>Open Terminal and run:</p><Copy cmd={xattr} /></li>
+      <li><h3>Add the Chrome extension</h3><p>Open <code>chrome://extensions</code>, turn on Developer mode, click Load unpacked and pick the unzipped extension folder.</p></li>
+      <li><h3>Connect ChatGPT</h3><p>Open chatgpt.com, log in, pin the tab, click the mic once and choose Always allow. Grant Accessibility when macOS asks, so OpenMic can read the hotkey and paste.</p></li>
+    </ol>
+    <p class="fine">Prefer building from source? <code>git clone {repo}.git && cd openmic && ./install.sh</code></p>
+    <p class="fine">OpenMic is an unofficial personal project, not affiliated with or endorsed by OpenAI. It automates the ChatGPT web page at human pace, which may conflict with OpenAI's terms of use.</p>
+  </section>
+</Base>
+<style>
+  .hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; padding: 56px 0 80px; }
+  .icon { border-radius: 20px; margin-bottom: 24px; box-shadow: 0 20px 60px -20px rgba(139, 92, 246, .55); }
+  h1 { font-size: clamp(48px, 7vw, 84px); line-height: 1; font-weight: 600; margin: 14px 0 20px; }
+  .lede { color: var(--dim); font-size: 18px; line-height: 1.55; margin: 0 0 28px; max-width: 520px; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .note { color: var(--dim); font-size: 12px; margin-top: 16px; } .note a { color: var(--violet-2); }
+  .shot { border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 40px 120px -40px rgba(139, 92, 246, .45); }
+  .feats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .feats > div { padding: 28px 24px; border-right: 1px solid var(--line); }
+  .feats > div:last-child { border-right: 0; }
+  .k { color: var(--violet-2); font-size: 12px; }
+  .feats h3 { font-size: 18px; margin: 14px 0 8px; } .feats p { color: var(--dim); margin: 0; line-height: 1.5; font-size: 14px; }
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+  .gallery img { border-radius: 14px; border: 1px solid var(--line); background: var(--panel); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 120px; }
+  .split h2 { font-size: 34px; line-height: 1.1; margin-top: 12px; }
+  .split ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+  .split li { padding-left: 26px; position: relative; color: var(--dim); line-height: 1.55; }
+  .split li::before { content: '→'; position: absolute; left: 0; color: var(--violet-2); }
+  code { font-family: var(--mono); font-size: .88em; color: var(--text); }
+  .install { margin-top: 120px; }
+  .install h2 { font-size: 34px; margin: 12px 0 24px; }
+  .why { background: rgba(139, 92, 246, .08); border: 1px solid rgba(139, 92, 246, .35); border-radius: 12px; padding: 18px 20px; line-height: 1.6; color: #cfc8ea; margin-bottom: 32px; }
+  .why a, .steps a { color: var(--violet-2); text-decoration: underline; text-underline-offset: 3px; }
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: s; display: grid; gap: 14px; }
+  .steps li { counter-increment: s; position: relative; padding: 22px 24px 22px 72px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  .steps li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 24px; top: 22px; font-family: var(--mono); color: var(--violet-2); font-size: 14px; }
+  .steps h3 { font-size: 18px; margin-bottom: 6px; } .steps p { color: var(--dim); margin: 0 0 12px; line-height: 1.55; }
+  .fine { color: var(--dim); font-size: 13px; margin-top: 20px; line-height: 1.6; }
+  @media (max-width: 860px) {
+    .hero, .split, .gallery { grid-template-columns: 1fr; }
+    .feats { grid-template-columns: 1fr 1fr; } .feats > div { border-bottom: 1px solid var(--line); }
+  }
+</style>

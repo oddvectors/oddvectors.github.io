@@ -1,0 +1,15 @@
+---
+const { size = 36 } = Astro.props;
+const cells = Array.from({ length: 9 }, (_, i) => i);
+---
+<svg class="logo" width={size} height={size} viewBox="0 0 36 36" aria-label="OddVectors logo" role="img">
+  <rect x="0.5" y="0.5" width="35" height="35" rx="8" fill="#0b0d12" stroke="#2a2f3a" />
+  {cells.map((i) => {
+    const x = 9 + (i % 3) * 9, y = 9 + Math.floor(i / 3) * 9, odd = i === 4;
+    return (
+      <g transform={`translate(${x} ${y}) rotate(${odd ? -45 : 0})`} class={odd ? 'odd' : ''}>
+        <path d="M-3 0h6M1 -2.2 3.2 0 1 2.2" fill="none" stroke={odd ? '#8b5cf6' : '#c9ccd3'} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    );
+  })}
+</svg>
