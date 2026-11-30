@@ -1,0 +1,89 @@
+---
+// Looping demo of one dictation: press the key, speak, the text is typed into a message box.
+---
+<div class="demo" aria-label="Animation: press Right Option, speak, and the words are typed into a chat message" role="img">
+  <div class="win">
+    <div class="bar"><i></i><i></i><i></i><span>#launch-team</span></div>
+    <div class="body">
+      <div class="msg"><b>Priya</b><p>Is the login fix in yet?</p></div>
+      <div class="composer"><span class="typed"></span><span class="caret"></span><span class="ph">Message #launch-team</span></div>
+    </div>
+  </div>
+  <div class="key"><span class="sym">⌥</span><span class="lbl">option</span></div>
+  <div class="pill" data-phase="hidden">
+    <span class="dot"></span>
+    <span class="wave">{Array.from({ length: 14 }, () => <i></i>)}</span>
+    <span class="txt">Listening</span>
+  </div>
+</div>
+
+<script>
+  const TEXT = 'Yes, pushed the fix for the login redirect. Can someone review it before standup?';
+  document.querySelectorAll<HTMLElement>('.demo').forEach((demo) => {
+    const typed = demo.querySelector<HTMLElement>('.typed')!;
+    const ph = demo.querySelector<HTMLElement>('.ph')!;
+    const key = demo.querySelector<HTMLElement>('.key')!;
+    const pill = demo.querySelector<HTMLElement>('.pill')!;
+    const label = pill.querySelector<HTMLElement>('.txt')!;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const phase = (p: string, t = '') => { pill.dataset.phase = p; label.textContent = t; };
+    const press = async () => { key.classList.add('down'); await wait(220); key.classList.remove('down'); };
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      typed.textContent = TEXT; ph.hidden = true; phase('pasted', 'Pasted'); return;
+    }
+    (async function loop() {
+      for (;;) {
+        typed.textContent = ''; ph.hidden = false; phase('hidden');
+        await wait(900);
+        await press(); phase('listening', 'Listening'); await wait(2800);
+        await press(); phase('transcribing', 'Transcribing'); await wait(1100);
+        ph.hidden = true;
+        // Pasted at once, the way OpenMic does it, then a short highlight.
+        typed.textContent = TEXT; typed.classList.add('flash'); phase('pasted', 'Pasted');
+        await wait(600); typed.classList.remove('flash');
+        await wait(1400); phase('hidden'); await wait(1800);
+      }
+    })();
+  });
+</script>
+
+<style>
+  .demo { position: relative; padding: 24px 0 64px; }
+  .win { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); }
+  .bar { display: flex; align-items: center; gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+  .bar i:nth-child(2) { background: #febc2e; } .bar i:nth-child(3) { background: #28c840; }
+  .bar span { margin-left: 10px; font: 500 13px var(--sans); color: var(--dim); }
+  .body { padding: 22px 22px 18px; display: grid; gap: 18px; }
+  .msg b { font-size: 14px; } .msg p { margin: 4px 0 0; color: var(--dim); font-size: 15px; }
+  .composer { position: relative; min-height: 76px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; line-height: 1.5; background: var(--bg); }
+  .ph { color: var(--dim); opacity: .7; position: absolute; left: 18px; top: 14px; }
+  .typed { transition: background .6s; border-radius: 4px; }
+  .typed.flash { background: color-mix(in srgb, var(--violet) 22%, transparent); }
+  .caret { display: inline-block; width: 2px; height: 18px; background: var(--violet); vertical-align: -3px; margin-left: 1px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .key { position: absolute; left: -18px; bottom: 6px; width: 92px; height: 72px; border-radius: 12px; display: grid; place-items: center; align-content: center; gap: 2px;
+    background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line);
+    box-shadow: 0 5px 0 var(--line), 0 14px 30px -10px rgba(0,0,0,.4); transition: transform .1s, box-shadow .1s, border-color .1s; }
+  .key .sym { font-size: 24px; line-height: 1; } .key .lbl { font: 500 11px var(--mono); color: var(--dim); }
+  .key.down { transform: translateY(4px); box-shadow: 0 1px 0 var(--line), 0 0 0 4px color-mix(in srgb, var(--violet) 35%, transparent); border-color: var(--violet); }
+
+  .pill { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 0); display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px;
+    background: #16171d; color: #fff; font: 500 13px var(--sans); box-shadow: 0 12px 30px -8px rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.08);
+    transition: opacity .25s, transform .25s; }
+  .pill[data-phase='hidden'] { opacity: 0; transform: translate(-50%, 10px); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff453a; }
+  .wave { display: flex; align-items: center; gap: 2px; height: 18px; }
+  .wave i { width: 3px; height: 4px; border-radius: 2px; background: #fff; opacity: .85; }
+  .pill[data-phase='listening'] .wave i { animation: lvl .5s ease-in-out infinite alternate; }
+  .wave i:nth-child(3n) { animation-delay: -.2s !important; } .wave i:nth-child(3n+1) { animation-delay: -.35s !important; }
+  .wave i:nth-child(4n) { animation-duration: .38s !important; }
+  @keyframes lvl { from { height: 3px; } to { height: 17px; } }
+  .pill[data-phase='transcribing'] .dot { background: var(--violet-2); animation: pulse .8s infinite alternate; }
+  .pill[data-phase='transcribing'] .wave i { animation: lvl .9s ease-in-out infinite alternate; opacity: .5; }
+  .pill[data-phase='pasted'] .dot { background: #30d158; } .pill[data-phase='pasted'] .wave { display: none; }
+  @keyframes pulse { to { opacity: .3; } }
+  @media (max-width: 640px) { .key { left: 0; transform: scale(.8); } .key.down { transform: scale(.8) translateY(4px); } }
+</style>
