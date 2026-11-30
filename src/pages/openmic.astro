@@ -6,17 +6,17 @@ import OpenMicDemo from '../components/OpenMicDemo.astro';
 const repo = 'https://github.com/oddvectors/openmic';
 const latest = `${repo}/releases/latest`;
 const unlock = 'xattr -dr com.apple.quarantine /Applications/OpenMic.app';
-const oneLine = 'curl -fsSL https://raw.githubusercontent.com/oddvectors/openmic/main/scripts/get.sh | sh';
 
-// Newest release, read at build time. Prefers the DMG, falls back to the zip, then the releases page.
+// Newest release that has a DMG, read at build time. A script below refreshes it in the
+// browser, so a new release shows up without rebuilding the site.
+const api = 'https://api.github.com/repos/oddvectors/openmic/releases?per_page=10';
 let version = '', size = '', file = latest;
 try {
-  const r = await fetch('https://api.github.com/repos/oddvectors/openmic/releases?per_page=1');
-  const [rel] = await r.json();
-  const pick = (ext: string) => rel.assets.find((x: { name: string }) => x.name.endsWith(ext) && !x.name.startsWith('openmic-extension'));
-  const a = pick('.dmg') ?? pick('-macOS.zip');
-  version = rel.tag_name;
-  if (a) { file = a.browser_download_url; size = `${(a.size / 1e6).toFixed(1)} MB`; }
+  const rels = await (await fetch(api)).json();
+  for (const rel of rels) {
+    const a = rel.assets?.find((x: { name: string }) => x.name.endsWith('.dmg'));
+    if (a) { version = rel.tag_name; file = a.browser_download_url; size = `${(a.size / 1e6).toFixed(1)} MB`; break; }
+  }
 } catch {}
 const sub = [version, 'Apple Silicon', size].filter(Boolean).join(' · ');
 
@@ -29,11 +29,28 @@ const faq = [
 ];
 ---
 <Base
-  title="OpenMic: free voice dictation for Mac"
-  description="Press one key, talk, and your words are typed into any Mac app. Free and open source, powered by your own ChatGPT account."
+  title="OpenMic: free voice dictation for Mac, powered by ChatGPT"
+  description="OpenMic is free, open-source speech to text for macOS. Press one key, talk, and your words are typed into Slack, Mail, Notes or any app. No subscription, powered by your own ChatGPT account."
   product={{ name: 'OpenMic', icon: '/openmic/icon.png', href: '/openmic/' }}
   links={[['How it works', '#how'], ['Install', '#install'], ['GitHub', repo]]}
   cta={{ label: 'Download', href: file }}
+  image="/openmic/og.png"
+  jsonld={{
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'OpenMic',
+    description: 'Free, open-source push-to-talk voice dictation for macOS. Press one key, speak, and your words are typed into any app, using the voice input in your own ChatGPT account.',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'macOS 14 or later',
+    url: 'https://oddvectors.github.io/openmic/',
+    downloadUrl: latest,
+    image: 'https://oddvectors.github.io/openmic/icon.png',
+    screenshot: 'https://oddvectors.github.io/openmic/history.png',
+    license: 'https://opensource.org/licenses/MIT',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: 'OddVectors', url: 'https://oddvectors.github.io/' },
+  }}
 >
   <section class="wrap hero">
     <div class="copy">
@@ -42,15 +59,47 @@ const faq = [
       <p class="sub">Talk instead of type, in any Mac app.</p>
       <p class="lede">Press <kbd>Right ⌥</kbd>, say what you want to write, press it again. Your words appear where your cursor is, in Slack, Mail, Notes or anywhere else. OpenMic uses the voice input in your own ChatGPT account, so it costs nothing.</p>
       <div class="ctas">
-        <a class="dl" href={file}>
+        <a class="dl" data-dl href={file}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8s2.3-1.3 3.1-2.5c1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg>
-          <span class="dl-text"><strong>Download for Mac</strong><small class="mono">{sub}</small></span>
+          <span class="dl-text"><strong>Download for Mac</strong><small class="mono" data-dl-sub>{sub}</small></span>
           <svg class="dl-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v14M6 12l6 6 6-6"/></svg>
         </a>
-        <a class="alt" href="#terminal">or install with Terminal →</a>
+        <a class="btn src" href={repo}>View source ↗</a>
       </div>
+      <ul class="trust">
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M12.3 7.6c-.4-.7-1.3-1.1-2.3-1.1-1.3 0-2.3.7-2.3 1.7 0 2.3 4.8 1.2 4.8 3.6 0 1-1.1 1.8-2.5 1.8-1.1 0-2-.5-2.4-1.2M10 5v1.5M10 13.5V15"/></svg>Free, $0</li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 2.5v4.6c0 4-2.6 7.3-6 8.4-3.4-1.1-6-4.4-6-8.4V4.5z"/><path d="M7 10l2 2 4-4"/></svg>Open source, MIT</li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>Stays on your Mac</li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M5 15L15 5"/></svg>No accounts or tracking</li>
+      </ul>
     </div>
     <OpenMicDemo />
+  </section>
+
+  <section id="free" class="wrap fp">
+    <div class="price-card">
+      <p class="eyebrow">pricing</p>
+      <div class="amount"><span class="cur">$</span>0</div>
+      <p class="per">No subscription. No catch.</p>
+      <ul>
+        <li>Every feature on this page is free</li>
+        <li>No trial, no credit card, no API key</li>
+        <li>Works with a free ChatGPT account</li>
+      </ul>
+    </div>
+    <div class="fp-copy">
+      <p class="eyebrow green">free to use, safe to install</p>
+      <h2>Your Mac, your ChatGPT account, nothing in between.</h2>
+      <p class="fp-lede">OpenMic has no servers, so there is nothing to pay for and nothing to collect. Your voice goes to ChatGPT in your own browser. Everything else stays on your Mac.</p>
+      <ul class="fp-grid">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg><div><b>Open source, MIT</b><span>Read every line on <a href={repo}>GitHub</a>, or build it yourself.</span></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4M18 12h4M7 7l10 10M17 7L7 17"/></svg><div><b>No network calls</b><span>The app only talks to its Chrome extension, inside your Mac.</span></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4"/></svg><div><b>Audio is never stored</b><span>It goes to ChatGPT, the same as clicking its mic yourself.</span></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><div><b>Transcripts stay local</b><span>Saved on your Mac only, with optional auto-delete.</span></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 18.4L18.4 5.6"/></svg><div><b>No accounts or analytics</b><span>No sign-up, no email, no usage tracking.</span></div></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.4 8.6-8 9.9C7.4 20.6 4 17 4 12V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b>Why macOS asks first</b><span>Notarizing costs $99 a year. <a href="#install">The unlock step</a> covers OpenMic only.</span></div></li>
+      </ul>
+    </div>
   </section>
 
   <section id="how" class="wrap how">
@@ -75,19 +124,13 @@ const faq = [
     </ol>
   </section>
 
-  <section class="wrap facts">
-    <div><strong>$0</strong><span>No subscription, no API key</span></div>
-    <div><strong>Any app</strong><span>Works wherever you can type</span></div>
-    <div><strong>1 key</strong><span>Right Option, Right Command or Fn</span></div>
-    <div><strong>MIT</strong><span>Open source, read every line</span></div>
-  </section>
-
   <section class="wrap rows">
     <article>
       <div class="txt">
         <p class="eyebrow">menu bar</p>
         <h2>Always one click away</h2>
         <p>OpenMic lives in your menu bar. See if it is ready, how many words you dictated today and your latest transcripts. Click one to copy it again.</p>
+        <ul class="points"><li>Green dot when ChatGPT is connected and ready</li><li>Words, dictations and time saved today</li><li>This week's words at a glance</li><li>Your last three transcripts, one click to copy</li><li>Start a dictation with the mic button too</li></ul>
       </div>
       <div class="frame"><img src="/openmic/panel.png" alt="OpenMic menu bar panel showing ready status, today's stats and recent transcripts" /></div>
     </article>
@@ -96,6 +139,7 @@ const faq = [
         <p class="eyebrow">history</p>
         <h2>Every dictation, saved on your Mac</h2>
         <p>Search everything you said, see which app it went into, and track your words per day, speaking pace and the time you saved over typing.</p>
+        <ul class="points"><li>Search every transcript by word</li><li>Filter by the app the text went into</li><li>Words per minute and time saved over typing</li><li>Paste, copy or delete any entry on hover</li><li>Stored only on your Mac, with optional auto-delete</li></ul>
       </div>
       <div class="frame wide"><img src="/openmic/history.png" alt="OpenMic history window with stats, a weekly chart and transcripts by app" /></div>
     </article>
@@ -104,34 +148,25 @@ const faq = [
         <p class="eyebrow">make it yours</p>
         <h2>Your key, your words</h2>
         <p>Pick your dictation key and how long it records. Add a dictionary to fix names ChatGPT gets wrong, or shortcuts: say "my email" and your address is typed.</p>
+        <ul class="points"><li>Right Option, Right Command or Fn as your key</li><li>Tap to toggle, or hold to talk</li><li>Auto-stop after 1 to 8 minutes</li><li>Paste into the app, or copy only</li><li>Dictionary for names and spoken shortcuts</li></ul>
       </div>
       <div class="frame"><img src="/openmic/settings-general.png" alt="OpenMic settings with hotkey, recording and output options" /></div>
     </article>
   </section>
 
-  <section class="wrap privacy">
-    <div>
-      <p class="eyebrow">privacy</p>
-      <h2>Your voice goes to ChatGPT. Nothing else leaves your Mac.</h2>
-    </div>
-    <ul>
-      <li>Audio goes to ChatGPT in your own logged-in Chrome tab, exactly as when you click its mic yourself.</li>
-      <li>The app makes no network calls. It talks to its Chrome extension on your Mac only, over 127.0.0.1.</li>
-      <li>No analytics and no accounts. OpenMic never records or stores audio.</li>
-      <li>Transcripts stay in <code>~/Library/Application Support/openmic</code>, readable only by you.</li>
-    </ul>
-  </section>
+
 
   <section id="install" class="wrap install">
     <p class="eyebrow">install</p>
     <h2>Set up in about two minutes</h2>
+    <p class="install-sub">Three steps. The app guides you through the last one.</p>
     <ol class="steps">
       <li>
         <div class="n">1</div>
         <div>
           <h3>Download and drag into Applications</h3>
           <p>Open the downloaded file and drag OpenMic onto the Applications folder.</p>
-          <a class="small-dl" href={file}>Download OpenMic {version}</a>
+          <a class="small-dl" data-dl href={file}>Download OpenMic <span data-dl-ver>{version}</span></a>
         </div>
       </li>
       <li class="warn">
@@ -154,14 +189,6 @@ const faq = [
         </div>
       </li>
     </ol>
-
-    <div id="terminal" class="terminal">
-      <div>
-        <h3>Prefer Terminal?</h3>
-        <p>One line downloads the latest version into Applications and opens it. Nothing to unlock.</p>
-      </div>
-      <Copy cmd={oneLine} />
-    </div>
   </section>
 
   <section class="wrap faq">
@@ -175,11 +202,29 @@ const faq = [
     <img src="/openmic/icon.png" alt="" width="64" height="64" />
     <h2>Stop typing everything.</h2>
     <div class="ctas center">
-      <a class="dl" href={file}><span class="dl-text"><strong>Download OpenMic</strong><small class="mono">{sub}</small></span></a>
+      <a class="dl" data-dl href={file}><span class="dl-text"><strong>Download OpenMic</strong><small class="mono" data-dl-sub>{sub}</small></span></a>
       <a class="alt" href={repo}>View the source ↗</a>
     </div>
   </section>
 </Base>
+
+<script>
+  // Point every download link at the newest release with a DMG, so new releases need no site rebuild.
+  fetch('https://api.github.com/repos/oddvectors/openmic/releases?per_page=10')
+    .then((r) => (r.ok ? r.json() : []))
+    .then((rels: any[]) => {
+      for (const rel of rels) {
+        const a = rel.assets?.find((x: any) => x.name.endsWith('.dmg'));
+        if (!a) continue;
+        const sub = `${rel.tag_name} · Apple Silicon · ${(a.size / 1e6).toFixed(1)} MB`;
+        document.querySelectorAll<HTMLAnchorElement>('[data-dl], .navcta').forEach((el) => (el.href = a.browser_download_url));
+        document.querySelectorAll('[data-dl-sub]').forEach((el) => (el.textContent = sub));
+        document.querySelectorAll('[data-dl-ver]').forEach((el) => (el.textContent = rel.tag_name));
+        return;
+      }
+    })
+    .catch(() => {});
+</script>
 
 <style>
   h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1; font-weight: 600; }
@@ -193,7 +238,11 @@ const faq = [
   h1 { font-size: clamp(56px, 8vw, 96px); line-height: .95; font-weight: 700; letter-spacing: -0.045em; margin: 22px 0 10px; }
   .sub { font-size: clamp(22px, 2.4vw, 28px); font-weight: 500; letter-spacing: -0.02em; margin: 0 0 18px; color: var(--violet-2); }
   .lede { color: var(--dim); font-size: 17px; line-height: 1.6; margin: 0 0 30px; max-width: 520px; }
-  .ctas { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+  .ctas { display: flex; gap: 14px; flex-wrap: wrap; align-items: stretch; }
+  .btn.src { min-height: 62px; justify-content: center; padding: 0 24px; border-radius: 14px; font-size: 16px; }
+  .trust { list-style: none; padding: 0; margin: 26px 0 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .trust li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
+  .trust svg { width: 18px; height: 18px; fill: none; stroke: #30d158; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .ctas.center { justify-content: center; }
   .alt { color: var(--dim); font-size: 15px; } .alt:hover { color: var(--text); }
 
@@ -205,7 +254,27 @@ const faq = [
   .dl-text small { font-size: 11px; opacity: .8; margin-top: 2px; }
   .dl-arrow { margin-left: 6px; opacity: .85; transition: transform .2s; } .dl:hover .dl-arrow { transform: translateY(2px); }
 
-  .how { padding-top: 72px; text-align: center; }
+  .fp { margin-top: 32px; display: grid; grid-template-columns: 340px 1fr; gap: 48px; align-items: center; padding: 40px; border-radius: 24px; border: 1px solid var(--line);
+    background: radial-gradient(circle at 100% 0%, color-mix(in srgb, #30d158 9%, transparent), transparent 50%), var(--panel); }
+  .price-card { padding: 30px; border-radius: 18px; background: var(--bg); border: 1px solid color-mix(in srgb, var(--violet) 45%, var(--line)); box-shadow: var(--shadow); }
+  .amount { font-size: 96px; font-weight: 700; letter-spacing: -0.05em; line-height: 1; margin-top: 10px; }
+  .amount .cur { font-size: 44px; vertical-align: 38px; margin-right: 2px; color: var(--dim); font-weight: 600; }
+  .price-card .per { margin: 8px 0 0; font-size: 16px; font-weight: 500; }
+  .price-card ul { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 11px; }
+  .price-card li { position: relative; padding-left: 28px; font-size: 14.5px; color: var(--dim); }
+  .price-card li::before { content: ''; position: absolute; left: 0; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%;
+    background: color-mix(in srgb, var(--violet) 18%, transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23a993ff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat; }
+  .eyebrow.green { color: #30d158; } :root[data-theme='light'] .eyebrow.green { color: #1a8f3c; }
+  .fp-copy h2 { margin: 10px 0 12px; font-size: clamp(26px, 3vw, 34px); }
+  .fp-lede { color: var(--dim); font-size: 16px; line-height: 1.6; margin: 0 0 24px; }
+  .fp-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+  .fp-grid li { display: flex; gap: 12px; }
+  .fp-grid svg { flex: none; width: 22px; height: 22px; fill: none; stroke: #30d158; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
+  .fp-grid b { display: block; font-size: 15px; font-weight: 600; }
+  .fp-grid span { display: block; color: var(--dim); font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  .fp-grid a { color: var(--violet-2); text-decoration: underline; text-underline-offset: 2px; }
+  .install-sub { color: var(--dim); font-size: 17px; margin: -16px 0 28px; }
+  .how { padding-top: 100px; text-align: center; }
   .how h2 { margin: 10px 0 40px; }
   .trio { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: left; counter-reset: t; }
   .trio li { counter-increment: t; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
@@ -216,25 +285,20 @@ const faq = [
   .cap { width: 84px; height: 66px; border-radius: 12px; display: grid; place-items: center; align-content: center; background: var(--panel); border: 1px solid var(--violet); box-shadow: 0 4px 0 var(--line), 0 0 0 4px color-mix(in srgb, var(--violet) 22%, transparent); }
   .cap b { font-size: 24px; font-weight: 400; line-height: 1; } .cap small { font: 500 11px var(--mono); color: var(--dim); }
 
-  .facts { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 16px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-  .facts div { padding: 22px 24px; border-right: 1px solid var(--line); display: grid; gap: 4px; }
-  .facts div:last-child { border-right: 0; }
-  .facts strong { font-size: 26px; letter-spacing: -0.03em; } .facts span { color: var(--dim); font-size: 14px; }
 
   .rows { display: grid; gap: 96px; margin-top: 120px; }
-  .rows article { display: grid; grid-template-columns: 1fr 1.2fr; gap: 56px; align-items: center; }
+  .rows article { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; }
   .rows article.flip .txt { order: 2; }
   .rows h2 { margin: 10px 0 14px; } .rows .txt p:not(.eyebrow) { color: var(--dim); font-size: 17px; line-height: 1.6; margin: 0; }
+  .points { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .points li { position: relative; padding: 12px 0 12px 30px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .points li::before { content: ''; position: absolute; left: 2px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%;
+    background: color-mix(in srgb, var(--violet) 18%, transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23a993ff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; }
   .frame { height: 480px; display: flex; align-items: center; justify-content: center; padding: 32px; overflow: hidden; border-radius: 18px; border: 1px solid var(--line);
     background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--violet) 18%, transparent), transparent 60%), var(--panel-2); }
   .frame.wide { padding: 24px; }
   .frame img { max-height: 100%; max-width: 100%; width: auto; height: auto; border-radius: 12px; box-shadow: 0 24px 60px -24px rgba(0,0,0,.55); }
 
-  .privacy { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 140px; }
-  .privacy h2 { margin-top: 10px; }
-  .privacy ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
-  .privacy li { padding-left: 26px; position: relative; color: var(--dim); line-height: 1.55; }
-  .privacy li::before { content: '→'; position: absolute; left: 0; color: var(--violet-2); }
 
   .install { margin-top: 140px; }
   .install h2 { margin: 10px 0 28px; }
@@ -250,8 +314,6 @@ const faq = [
   :root[data-theme='light'] .warn h3 { color: #a35d00; }
   .with-shot { display: grid; grid-template-columns: 1fr 300px; gap: 28px; align-items: center; }
   .with-shot img { border-radius: 12px; border: 1px solid var(--line); }
-  .terminal { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center; margin-top: 14px; padding: 24px; border: 1px dashed var(--line); border-radius: 16px; }
-  .terminal p { color: var(--dim); margin: 6px 0 0; line-height: 1.5; font-size: 15px; }
 
   .faq { margin-top: 120px; max-width: 760px; }
   .faq h2 { margin-bottom: 20px; }
@@ -266,10 +328,10 @@ const faq = [
   .end img { margin: 0 auto 20px; border-radius: 15px; } .end h2 { margin-bottom: 28px; }
 
   @media (max-width: 900px) {
-    .hero, .rows article, .privacy, .with-shot, .terminal { grid-template-columns: 1fr; }
+    .hero, .rows article, .with-shot { grid-template-columns: 1fr; }
     .rows article.flip .txt { order: 0; }
     .trio { grid-template-columns: 1fr; }
-    .facts { grid-template-columns: 1fr 1fr; } .facts div { border-bottom: 1px solid var(--line); }
     .frame { height: 400px; }
+    .fp { grid-template-columns: 1fr; padding: 24px; } .fp-grid { grid-template-columns: 1fr; }
   }
 </style>
